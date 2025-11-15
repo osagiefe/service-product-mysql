@@ -13,7 +13,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "supersecretkey")  # needed for fl
 # Configure MySQL
 app.config['MYSQL_HOST'] = os.environ.get('MYSQL_HOST', 'localhost')
 app.config['MYSQL_USER'] = os.environ.get('MYSQL_USER', 'root')
-app.config['MYSQL_PASSWORD'] = os.environ.get('MYSQL_PASSWORD', 'Super7898$$#')
+app.config['MYSQL_PASSWORD'] = os.environ.get('MYSQL_PASSWORD', '0fficeM@x!')
 app.config['MYSQL_DB'] = os.environ.get('MYSQL_DB', 'serviceDB')
 
 mysql = MySQL(app)
@@ -101,7 +101,7 @@ def index():
 ##==================================
 ## adding customers logic
 ##====================================
-# List all services
+# List all customers
 @app.route('/customers')
 def list_customers():
     cur = mysql.connection.cursor(DictCursor)

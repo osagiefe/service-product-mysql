@@ -292,6 +292,129 @@ def delete_employee(id):
         cur.close()
     return redirect(url_for('list_employees'))
 
+##==================================
+## adding Product logic
+##====================================
+
+# List all products
+@app.route('/product')
+def list_product():
+    cur = mysql.connection.cursor(DictCursor)
+    # Use the correct table name exactly as created in MySQL (ensure it matches your DB)
+    cur.execute("SELECT * FROM product")
+    rows = cur.fetchall()
+    cur.close()
+    return render_template("product.html", rows=rows)
+
+
+# Page / Add product
+@app.route('/product/', methods=['GET', 'POST'])
+def add_product():
+    if request.method == 'POST':
+        productname = request.form.get('productname')
+        description = request.form.get('description')
+        quantity = request.form.get('quantity')
+        price = request.form.get('price')
+
+        if not productname or productname.strip() == "":
+            flash("Product name field cannot be empty.", "error")
+            return redirect(url_for('add_product'))
+
+        elif not description or description.strip() == "":
+            flash("Description field cannot be empty.", "error")
+            return redirect(url_for('add_product'))
+
+        elif not quantity or quantity.strip() == "":
+            flash("Quantity field cannot be empty.", "error")
+            return redirect(url_for('add_product'))
+
+        elif not price or price.strip() == "":
+            flash("Price field cannot be empty.", "error")
+            return redirect(url_for('add_product'))
+
+        else:
+            cur = mysql.connection.cursor()
+            # Use %s placeholders for flask_mysqldb / MySQLdb
+            cur.execute(
+                """
+                INSERT INTO product (Productname, Description, Quantity, Price)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (productname, description, quantity, price)
+            )
+            mysql.connection.commit()
+            cur.close()
+            flash("Product added successfully!", "success")
+            return redirect(url_for('list_product'))
+
+    return render_template('addproduct.html')
+
+
+# Edit Product page
+@app.route('/edit_product/<int:id>', methods=['GET', 'POST'])
+def edit_product(id):
+    if request.method == 'POST':
+        productname = request.form.get('productname')
+        description = request.form.get('description')
+        quantity = request.form.get('quantity')
+        price = request.form.get('price')
+
+        if not productname or productname.strip() == "":
+            flash("Product name field cannot be empty.", "error")
+            return redirect(url_for('edit_product', id=id))
+
+        elif not description or description.strip() == "":
+            flash("Description field cannot be empty.", "error")
+            return redirect(url_for('edit_product', id=id))
+
+        elif not quantity or quantity.strip() == "":
+            flash("Quantity field cannot be empty.", "error")
+            return redirect(url_for('edit_product', id=id))
+
+        elif not price or price.strip() == "":
+            flash("Price field cannot be empty.", "error")
+            return redirect(url_for('edit_product', id=id))
+
+        else:
+            cur = mysql.connection.cursor()
+            cur.execute(
+                """
+                UPDATE product
+                SET Productname=%s, Description=%s, Quantity=%s, Price=%s
+                WHERE ProductId=%s
+                """,
+                (productname, description, quantity, price, id)
+            )
+            mysql.connection.commit()
+            cur.close()
+            flash("Product updated successfully!", "success")
+            return redirect(url_for('list_product'))
+
+    # GET request: fetch product
+    cur = mysql.connection.cursor(DictCursor)
+    cur.execute("SELECT * FROM product WHERE ProductId=%s", (id,))
+    product = cur.fetchone()
+    cur.close()
+    if not product:
+        abort(404)
+    return render_template("edit_product.html", product=product)
+
+
+# Delete product
+@app.route('/delete_product/<int:id>', methods=['POST'])
+def delete_product(id):
+    try:
+        cur = mysql.connection.cursor()
+        cur.execute("DELETE FROM product WHERE ProductId=%s", (id,))
+        mysql.connection.commit()
+        flash("Product deleted successfully!", "success")
+    except Exception as e:
+        mysql.connection.rollback()
+        flash(f"Error deleting product: {str(e)}", "error")
+    finally:
+        cur.close()
+    return redirect(url_for('list_product'))
+
 
 
 
